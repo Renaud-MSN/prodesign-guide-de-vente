@@ -11,7 +11,7 @@ const band=(c,i)=>`<a class="band" data-c="${c.id}" href="#concept/${c.id}"><div
 
 function home(){
  const items=[['collections','Explorer les collections','LOCK, KINETIC, RETRO, BLOCK, EXACT, MECH, PROFLEX'],['recherche','Rechercher une monture','Nom, référence, forme, matière'],['arguments','Arguments de vente','20 secondes et 1 minute'],['questions','Questions clients','Réponses prêtes à dire'],['marque','La marque','Histoire et identité'],['formation','Se former','Quiz et à retenir']];
- return `<div class="hero"><h1>The Sales<br>Companion</h1><p class="lead">Designed to make a difference.</p></div><div class="facade">${'<i></i>'.repeat(24)}<figure><img src="img/kinetic-3-1.jpg" alt="KINETIC 3"></figure></div><div class="bands">${band(CONCEPTS[2],2)}${band(CONCEPTS[1],3)}${band(CONCEPTS[0],2)}</div><div class="menu">${items.map(i=>`<a href="#${i[0]}"><strong>${i[1]}</strong><span>${i[2]}</span></a>`).join('')}</div>`;
+ return `<div class="hero"><h1>L'Assistant<br>Commercial</h1><p class="lead">Designed to make a difference.</p></div><div class="facade">${'<i></i>'.repeat(24)}<figure><img src="img/kinetic-3-1.jpg" alt="KINETIC 3"></figure></div><div class="bands">${band(CONCEPTS[2],2)}${band(CONCEPTS[1],3)}${band(CONCEPTS[0],2)}</div><div class="menu">${items.map(i=>`<a href="#${i[0]}"><strong>${i[1]}</strong><span>${i[2]}</span></a>`).join('')}</div>`;
 }
 function collections(){
  return title('Les collections','Collections de juillet et d’octobre 2026')+CONCEPTS.map(c=>`<section class="wing">${band(c,MODELS.find(m=>m.concept===c.id&&m.imgs.length>1).id.split('-')[1])}<div class="grid">${MODELS.filter(m=>m.concept===c.id).map(tile).join('')}</div></section>`).join('');
