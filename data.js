@@ -41,7 +41,7 @@ s60:['PROFLEX T est une évolution de PROFLEX, dans la ligne Axiom : plus de for
 ];
 
 const MODELS=[
-M('lock',1,'','','Code 4031 (nom à confirmer)','','',1),
+M('lock',1,'','','À confirmer','','',1),
 M('lock',2,'','','Code 4921 (nom à confirmer)','','',3),
 M('lock',4,'','','Code 5031 (nom à confirmer)','','',2),
 M('retro',1,'Carré arrondi','53-20, branches 150 mm','Champagne clair transparent (1515)','14015 · 9199','Unisexe',5),

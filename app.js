@@ -5,7 +5,7 @@ const byId=id=>CONCEPTS.find(c=>c.id===id);
 const off='<span class="tag">Information officielle</span>',arg='<span class="tag alt">Argument commercial</span>',tbc='<span class="tag warn">À confirmer</span>';
 const paras=a=>a.map(p=>`<p>${esc(p)}</p>`).join('');
 const speeches=o=>`<section class="card">${arg}<h3>En 20 secondes</h3><p>${esc(o.s20)}</p></section><section class="card">${arg}<h3>En 1 minute</h3>${paras(o.s60)}</section>`;
-const tile=m=>`<a class="tile" data-c="${m.concept}" href="#modele/${m.id}"><figure><img src="${m.imgs[0]}" alt="${m.name}" loading="lazy"></figure><strong>${m.name}</strong><span>${esc(m.shape||m.size||('Titane, coloris '+m.colour.match(/\d{4}/)[0]))}</span></a>`;
+const tile=m=>`<a class="tile" data-c="${m.concept}" href="#modele/${m.id}"><figure><img src="${m.imgs[0]}" alt="${m.name}" loading="lazy"></figure><strong>${m.name}</strong><span>${esc(m.shape||m.size||('Titane, coloris '+(m.colour.match(/\d{4}/)||['à confirmer'])[0]))}</span></a>`;
 const title=(t,s)=>`<div class="head"><h1>${t}</h1>${s?`<p class="lead">${s}</p>`:''}</div>`;
 const band=(c,i)=>`<a class="band" data-c="${c.id}" href="#concept/${c.id}"><div><h2>${c.name}</h2><p>Ligne ${c.line}<br>${c.materials.join(', ')}</p></div><img src="img/${c.id}-${i}-2.jpg" alt="${c.name}"></a>`;
 
@@ -63,7 +63,7 @@ function brand(){return title('La marque','As you are')+`<section class="card">$
 function training(){
  return title('Se former')+`<section class="card"><h3>À retenir</h3><ul>${RETENIR.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section><h2>Quiz</h2><p id="score" class="muted" aria-live="polite">0 / ${QUIZ.length}</p>${QUIZ.map((q,i)=>`<section class="card quiz" data-q="${i}"><h3>${i+1}. ${esc(q[0])}</h3><div class="chips">${q[1].map((a,j)=>`<button data-a="${j}">${esc(a)}</button>`).join('')}</div></section>`).join('')}`;
 }
-function sources(){return title('Sources')+`<section class="card"><ul>${SOURCES.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul><p class="muted">Photos officielles Prodesign. LOCK 1 et LOCK 4 : photos presse Design Eyewear Group (Mynewsdesk). Les formes sont décrites d’après ces photos.</p></section>`}
+function sources(){return title('Sources')+`<section class="card"><ul>${SOURCES.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul><p class="muted">Photos officielles Prodesign. LOCK 4 : photos presse Design Eyewear Group (Mynewsdesk). LOCK 1 : photo officielle Prodesign. Les formes sont décrites d’après ces photos.</p></section>`}
 
 const EX=['Présenter KINETIC en 30 secondes','Comment expliquer la conception de RETRO ?','Un client trouve la monture trop voyante','Détails techniques d’EXACT 2','Quel est le prix ?'];
 const blk=(t,tg,x)=>`<section class="card">${tg}<h3>${t}</h3>${x}</section>`;
