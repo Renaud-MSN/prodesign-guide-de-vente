@@ -19,8 +19,8 @@ nav a{text-decoration:none;font-size:15px;padding:7px 16px;border-left:1px solid
 nav a[aria-current]{background:var(--deep);color:#fff}
 footer{color:var(--muted);font-size:13px;margin-top:48px;padding-block:20px 32px;border-top:1px solid var(--line)}
 @media(max-width:640px){
- nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
- nav a{font-size:13.5px;text-align:center;padding:15px 0}
+ nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ nav a{font-size:12.5px;text-align:center;padding:15px 0}
  nav a:first-child{border-left:0}
  footer{padding-bottom:92px}}
 h1,h2{font-weight:300;line-height:1.02;letter-spacing:-.015em;margin:0}
@@ -58,6 +58,7 @@ h3{font-size:20px;font-weight:500;margin:14px 0 6px}
 .menu strong{font-size:clamp(20px,3.6vw,28px);font-weight:400;line-height:1.15}
 .menu span,.muted{color:var(--muted);font-size:14.5px}
 @media(min-width:760px){.menu{grid-template-columns:repeat(3,1fr)}}
+.menu a:last-child:nth-child(odd){grid-column:1/-1}@media(min-width:760px){.menu a:last-child:nth-child(odd){grid-column:auto}.menu a:last-child:nth-child(3n+1){grid-column:1/-1}}
 .stage{margin:0;height:clamp(230px,48vw,430px);padding:28px 18px;border:6px solid var(--concrete);display:flex;align-items:center;justify-content:center}
 .stage img{width:100%;height:100%;object-fit:contain}
 .thumbs{display:flex;overflow-x:auto;margin:6px 0;gap:4px}
@@ -117,7 +118,7 @@ input,select{box-shadow:inset 0 2px 4px -2px var(--sh2)}
 </style>
 </head>
 <body>
-<header><a href="#accueil">Prodesign</a><nav><a href="#collections" data-tab="collections">Collections</a><a href="#recherche" data-tab="recherche">Recherche</a><a href="#questions" data-tab="questions">Questions</a><a href="#formation" data-tab="formation">Se former</a></nav></header>
+<header><a href="#accueil">Prodesign</a><nav><a href="#collections" data-tab="collections">Collections</a><a href="#recherche" data-tab="recherche">Recherche</a><a href="#assistant" data-tab="assistant">Assistant</a><a href="#questions" data-tab="questions">Questions</a><a href="#formation" data-tab="formation">Se former</a></nav></header>
 <main id="app"></main>
 <footer><a href="#sources">Sources</a> · Outil d’aide à la vente pour les opticiens.</footer>
 <script src="data.js"></script>

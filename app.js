@@ -10,7 +10,7 @@ const title=(t,s)=>`<div class="head"><h1>${t}</h1>${s?`<p class="lead">${s}</p>
 const band=(c,i)=>`<a class="band" data-c="${c.id}" href="#concept/${c.id}"><div><h2>${c.name}</h2><p>Ligne ${c.line}<br>${c.materials.join(', ')}</p></div><img src="img/${c.id}-${i}-2.jpg" alt="${c.name}"></a>`;
 
 function home(){
- const items=[['collections','Explorer les collections','LOCK, KINETIC, RETRO, BLOCK, EXACT, MECH, PROFLEX'],['recherche','Rechercher une monture','Nom, référence, forme, matière'],['arguments','Arguments de vente','20 secondes et 1 minute'],['questions','Questions clients','Réponses prêtes à dire'],['marque','La marque','Histoire et identité'],['formation','Se former','Quiz et à retenir']];
+ const items=[['collections','Explorer les collections','LOCK, KINETIC, RETRO, BLOCK, EXACT, MECH, PROFLEX'],['recherche','Rechercher une monture','Nom, référence, forme, matière'],['assistant','Assistant vendeur','Question libre, sans IA'],['arguments','Arguments de vente','20 secondes et 1 minute'],['questions','Questions clients','Réponses prêtes à dire'],['marque','La marque','Histoire et identité'],['formation','Se former','Quiz et à retenir']];
  return `<div class="hero"><h1>L'Assistant<br>Commercial</h1><p class="lead">Designed to make a difference.</p></div><div class="facade">${'<i></i>'.repeat(24)}<figure><img src="img/kinetic-3-1.jpg" alt="KINETIC 3"></figure></div><div class="bands">${band(CONCEPTS[2],2)}${band(CONCEPTS[1],3)}${band(CONCEPTS[0],2)}</div><div class="menu">${items.map(i=>`<a href="#${i[0]}"><strong>${i[1]}</strong><span>${i[2]}</span></a>`).join('')}</div>`;
 }
 function collections(){
@@ -65,12 +65,36 @@ function training(){
 }
 function sources(){return title('Sources')+`<section class="card"><ul>${SOURCES.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul><p class="muted">Photos officielles Prodesign. LOCK 1 et LOCK 4 : photos presse Design Eyewear Group (Mynewsdesk). Les formes sont décrites d’après ces photos.</p></section>`}
 
+const EX=['Présenter KINETIC en 30 secondes','Comment expliquer la conception de RETRO ?','Un client trouve la monture trop voyante','Détails techniques d’EXACT 2','Quel est le prix ?'];
+const blk=(t,tg,x)=>`<section class="card">${tg}<h3>${t}</h3>${x}</section>`;
+const ulf=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+const factsUl=c=>'<ul>'+c.facts.map(f=>`<li>${esc(f[0])} : ${esc(f[1])}</li>`).join('')+'</ul>';
+function assistant(){return title('Assistant vendeur')+`<p class="lead">Il répond à partir des informations Prodesign de cette application, sans IA : citez un concept ou un modèle.</p><form id="ask2"><input id="aa" placeholder="Ex. : présenter KINETIC en 30 secondes" aria-label="Votre question" autocomplete="off"><button class="go">Répondre</button></form><div class="chips">${EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div><div id="out" aria-live="polite"></div>`}
+function assist(text){
+ const t=norm(text),has=r=>r.test(t),long=has(/minute|longue|raconte|histoire/);
+ const say=(o)=>long?`<p class="say">« ${o.s60.slice(1).map(esc).join('<br><br>')} »</p>`:`<p class="say">« ${esc(o.s20)} »</p>`;
+ const three=(k,a,d,tg)=>(k?blk('1. Connaissance produit',tg||off,k):'')+blk('2. Argument commercial',arg,a)+blk('3. Discours vendeur',arg,d);
+ const faq=f=>three(f.p?`<p>${esc(f.p)}</p>`:'',`<p>${esc(f.a)}</p>`,`<p class="say">« ${esc(f.m)} »</p>`);
+ const mod=MODELS.find(x=>new RegExp('\\b'+norm(x.name)+'\\b').test(t));
+ if(has(/\bwoow\b/))return blk('Hors périmètre',tbc,'<p>Cet assistant ne répond que sur Prodesign.</p>');
+ if(has(/garantie|fabriqu|origine|poids|disponib/)||(has(/taille|dimension/)&&!(mod&&mod.size)))return blk('Donnée manquante',tbc,'<p>Cette information n’est pas confirmée par les sources officielles consultées. Ne l’annoncez pas au client.</p>');
+ if(has(/prix|tarif|cout|\bcher\b|budget/))return blk('Donnée manquante',tbc,'<p>Aucun prix public confirmé. Ne pas l’annoncer au client ; vérifier auprès de Design Eyewear Group.</p>')+faq(FAQ[2]);
+ const c=[...CONCEPTS].sort((x,y)=>y.name.length-x.name.length).find(x=>new RegExp('\\b'+norm(x.name)+'\\b').test(t));
+ if(mod){const k=mod.concept?byId(mod.concept):null;return three(`<p><a href="#modele/${mod.id}">${mod.name}</a></p>`+ulf(['Référence : '+(mod.ref||'à confirmer'),'Style : '+(mod.style||'à confirmer'),'Coloris nommé : '+mod.colour,'Taille : '+(mod.size||'à confirmer')])+factsUl(k),`<p>${esc(k.s60[0])}</p>`,say(k))}
+ const sc=FAQ.map(f=>[f,f.k.filter(w=>t.includes(w)).reduce((s,w)=>s+w.length,0)]).sort((a,b)=>b[1]-a[1])[0];
+ const cAns=()=>three(`<p><a href="#concept/${c.id}">${c.name}</a></p>`+factsUl(c),`<p>${esc(c.s60[0])}</p>`,say(c));
+ if(c&&has(/present|seconde|minute|parle|raconte/))return cAns();
+ if(sc[1]&&!(c&&!sc[0].k.includes(norm(c.name))))return faq(sc[0]);
+ if(c)return cAns();
+ if(has(/marque|prodesign|histoire|danois|1973|aarhus/))return three(ulf(BRAND.facts),`<p>${esc(BRAND.s60[0])}</p>`,say(BRAND));
+ return blk('Information à confirmer',tbc,'<p>Je n’ai pas d’information validée sur cette question. Précisez un concept (LOCK, KINETIC, RETRO, BLOCK, EXACT, MECH, PROFLEX A, PROFLEX ACE, PROFLEX T) ou un modèle.</p>')}
 let good=0;
 function render(){
  const [p,id]=location.hash.slice(1).split('/');
- const views={collections,recherche:search,arguments:args,questions,marque:brand,formation:training,sources,concept:()=>concept(id),modele:()=>model(id)};
+ const views={collections,recherche:search,assistant,arguments:args,questions,marque:brand,formation:training,sources,concept:()=>concept(id),modele:()=>model(id)};
  good=0;$('#app').innerHTML=(views[p]||home)();
  if(p==='recherche'){['q','fl','fm','fs'].forEach(i=>$('#'+i).addEventListener('input',filter));filter()}
+ if(p==='assistant'){const run=()=>{const v=$('#aa').value.trim();if(v)$('#out').innerHTML=assist(v)};$('#ask2').addEventListener('submit',e=>{e.preventDefault();run()});document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('#aa').value=b.dataset.ex;run()})}
  if(p==='questions')$('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#qq').value.trim();if(v)$('#ans').innerHTML=reply(v)});
  document.querySelectorAll('[data-tab]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.tab===p));
  window.scrollTo(0,0);
