@@ -10,8 +10,8 @@ const title=(t,s)=>`<div class="head"><h1>${t}</h1>${s?`<p class="lead">${s}</p>
 const band=(c,i)=>`<a class="band" data-c="${c.id}" href="#concept/${c.id}"><div><h2>${c.name}</h2><p>Ligne ${c.line}<br>${c.materials.join(', ')}</p></div><img src="img/${c.id}-${i}-2.jpg" alt="${c.name}"></a>`;
 
 function home(){
- const items=[['collections','Explorer les collections','LOCK, KINETIC, RETRO, BLOCK, EXACT, MECH, PROFLEX'],['recherche','Rechercher une monture','Nom, référence, forme, matière'],['assistant','Assistant vendeur','Question libre, sans IA'],['arguments','Arguments de vente','20 secondes et 1 minute'],['questions','Questions clients','Réponses prêtes à dire'],['marque','La marque','Histoire et identité'],['formation','Se former','Quiz et à retenir']];
- return `<div class="hero"><h1>L'Assistant<br>Commercial</h1><p class="lead">Designed to make a difference.</p></div><div class="facade">${'<i></i>'.repeat(24)}<figure><img src="img/kinetic-3-1.jpg" alt="KINETIC 3"></figure></div><div class="bands">${band(CONCEPTS[2],2)}${band(CONCEPTS[1],3)}${band(CONCEPTS[0],2)}</div><div class="menu">${items.map(i=>`<a href="#${i[0]}"><strong>${i[1]}</strong><span>${i[2]}</span></a>`).join('')}</div>`;
+ const items=[['collections','Explorer les collections','LOCK, KINETIC, RETRO, BLOCK, EXACT, MECH, PROFLEX'],['recherche','Rechercher une monture','Nom, référence, coloris, matière'],['arguments','Les arguments de vente','20 secondes ou 1 minute'],['questions','Réponses aux clients','Objections courantes'],['marque','Histoire et storytelling','Raconter Prodesign'],['formation','Se former à Prodesign','Fiches courtes et quiz']];
+ return `<div class="hero"><h1>L'Assistant<br>Commercial</h1><p class="lead">Designed to make a difference.</p></div><div class="facade">${'<i></i>'.repeat(24)}<figure><img src="img/kinetic-3-1.jpg" alt="KINETIC 3"></figure></div><div class="bands">${band(CONCEPTS[2],2)}${band(CONCEPTS[1],3)}${band(CONCEPTS[0],2)}</div><h2 class="ask">Que voulez-vous faire ?</h2><div class="menu">${items.map(i=>`<a href="#${i[0]}"><strong>${i[1]}</strong><span>${i[2]}</span></a>`).join('')}</div><p class="muted" style="margin-top:22px"><a href="#assistant">Poser une question à l’assistant →</a></p>`;
 }
 function collections(){
  return title('Les collections','Collections de juillet et d’octobre 2026')+CONCEPTS.map(c=>`<section class="wing">${band(c,MODELS.find(m=>m.concept===c.id&&m.imgs.length>1).id.split('-')[1])}<div class="grid">${MODELS.filter(m=>m.concept===c.id).map(tile).join('')}</div></section>`).join('');
@@ -57,9 +57,9 @@ function reply(text){
 }
 function model_facts(m){return `<section class="card">${off}<h3><a href="#modele/${m.id}">${m.name}</a></h3><p>Référence : ${m.ref||'à confirmer'}. ${m.style||'Style à confirmer'}. Coloris nommé : ${m.colour}. Taille : ${m.size||'à confirmer'}.</p></section>`}
 function questions(){
- return title('Questions clients','Posez votre question ou choisissez-en une.')+`<form id="ask"><input id="qq" placeholder="Ex. : comment présenter KINETIC ?" aria-label="Votre question"><button class="go">Répondre</button></form><div id="ans" aria-live="polite"></div><div class="chips">${FAQ.map((f,i)=>`<button data-faq="${i}">${esc(f.q)}</button>`).join('')}</div>`;
+ return title('Questions des clients')+'<div class="faq">'+FAQ.map(f=>`<details><summary>${esc(f.q)}</summary><div class="in">${f.p?`${off}<p>${esc(f.p)}</p>`:''}${arg}<p>${esc(f.a)}</p><p class="say">« ${esc(f.m)} »</p></div></details>`).join('')+'</div>';
 }
-function brand(){return title('La marque','As you are')+`<section class="card">${off}<ul>${BRAND.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></section>`+speeches(BRAND)}
+function brand(){return title('Raconter Prodesign','As you are')+`<section class="card">${off}<ul>${BRAND.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></section>`+speeches(BRAND)}
 function training(){
  return title('Se former')+`<section class="card"><h3>À retenir</h3><ul>${RETENIR.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section><h2>Quiz</h2><p id="score" class="muted" aria-live="polite">0 / ${QUIZ.length}</p>${QUIZ.map((q,i)=>`<section class="card quiz" data-q="${i}"><h3>${i+1}. ${esc(q[0])}</h3><div class="chips">${q[1].map((a,j)=>`<button data-a="${j}">${esc(a)}</button>`).join('')}</div></section>`).join('')}`;
 }
@@ -95,14 +95,12 @@ function render(){
  good=0;$('#app').innerHTML=(views[p]||home)();
  if(p==='recherche'){['q','fl','fm','fs'].forEach(i=>$('#'+i).addEventListener('input',filter));filter()}
  if(p==='assistant'){const run=()=>{const v=$('#aa').value.trim();if(v)$('#out').innerHTML=assist(v)};$('#ask2').addEventListener('submit',e=>{e.preventDefault();run()});document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('#aa').value=b.dataset.ex;run()})}
- if(p==='questions')$('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#qq').value.trim();if(v)$('#ans').innerHTML=reply(v)});
- document.querySelectorAll('[data-tab]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.tab===p));
+ document.querySelectorAll('[data-tab]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.tab===(['recherche','assistant','sources'].includes(p)?p:'accueil')));
  window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.img)$('#main').src=b.dataset.img;
- if(b.dataset.faq){$('#ans').innerHTML=answerCard(FAQ[b.dataset.faq]);$('#ans').scrollIntoView({behavior:'smooth'})}
  if(b.dataset.a){const box=b.closest('.quiz');if(box.dataset.done)return;box.dataset.done=1;const q=QUIZ[box.dataset.q];box.querySelectorAll('button').forEach((x,j)=>{if(j===q[2])x.classList.add('ok')});if(+b.dataset.a===q[2])good++;else b.classList.add('ko');$('#score').textContent=good+' / '+QUIZ.length}
 });
 window.addEventListener('hashchange',render);render();
